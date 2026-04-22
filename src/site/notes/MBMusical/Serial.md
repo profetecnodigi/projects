@@ -51,7 +51,7 @@ while True:
     if pin2.is_touched():
         msg("tpin2",1)
         ajustaPausaMinima(pausaBoton)
-    
+"""    
     # Acelerómetro
     taccX=accelerometer.get_x()
     if (taccX!= accX):
@@ -68,11 +68,114 @@ while True:
     if (taccZ!= accZ):
         accZ= taccZ
         msg("accZ",accZ)
-        
+"""        
     sleep(valorPausa) # la pausa se realiza aqui realmente
 
 ```
 
 ## Recepción en el navegador Chrome de los mensajes
+
+```javascript
+// --- ESTADO GLOBAL ---
+let port = null;
+let reader = null;
+let isConnected = false;
+window.mb = { btnA: 0 };
+
+// --- CREACIÓN DE INTERFAZ (Botones) ---
+const connectBtn = document.createElement("button");
+connectBtn.innerText = "🔌 Conectar micro:bit";
+connectBtn.style.cssText = "position:fixed; top:10px; right:10px; z-index:9999; padding:15px; font-size:16px; background:#e64980; color:white; border:none; border-radius:8px; cursor:pointer;";
+document.body.appendChild(connectBtn);
+
+const disconnectBtn = document.createElement("button");
+disconnectBtn.innerText = "❌ Desconectar";
+disconnectBtn.style.cssText = "position:fixed; top:70px; right:10px; z-index:9999; padding:15px; font-size:16px; background:#868e96; color:white; border:none; border-radius:8px; cursor:pointer; display:none;";
+document.body.appendChild(disconnectBtn);
+
+// --- LÓGICA DE LECTURA ---
+async function readLoop() {
+  const decoder = new TextDecoderStream();
+  const readableStreamClosed = port.readable.pipeTo(decoder.writable);
+  reader = decoder.readable.getReader();
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        // 1. IMPRIMIR TODO EN BRUTO ANTES DE PARSEAR
+        const lines = value.trim().split('\n');
+        for (let i = 0; i < lines.length; i++) {
+            console.log(`[SERIAL RAW] -> "${lines[i]}"`);
+        }
+
+        // 2. PARSEAR Y ACTUALIZAR VARIABLES
+        lines.forEach(line => {
+          const [id, val] = line.split(':');
+          if (id && val !== undefined) {
+            window.mb[id] = parseFloat(val);
+            
+            // 3. DETECTAR EL EVENTO
+            if (id === 'BTN_A' && parseFloat(val) === 1) {
+              console.log("%c⚡ ¡BOTÓN A PULSADO EN LA MICROBIT!", "color: #ffd43b; font-weight: bold; font-size: 14px;");
+            }
+          }
+        });
+      }
+    }
+  } catch (error) {
+    console.error("Error leyendo el puerto:", error);
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// --- CONEXIÓN ---
+connectBtn.onclick = async () => {
+  if (isConnected) {
+    console.warn("⚠️ Ya hay una conexión abierta.");
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    isConnected = true;
+    
+    console.log("%c🔥 ¡micro:bit conectada por USB!", "color: #51cf66; font-weight: bold; font-size: 14px;");
+    connectBtn.style.display = "none";
+    disconnectBtn.style.display = "block";
+    
+    await readLoop(); // Iniciamos la escucha
+  } catch (err) {
+    console.error("❌ Error al conectar:", err);
+  }
+};
+
+// --- DESCONEXIÓN SEGURA ---
+disconnectBtn.onclick = async () => {
+  if (!isConnected) return;
+  
+  try {
+    if (reader) {
+      await reader.cancel(); // Esto rompe el bucle readLoop
+    }
+    if (port) {
+      await port.close();
+    }
+  } catch (err) {
+    console.error("Error al cerrar:", err);
+  }
+
+  isConnected = false;
+  port = null;
+  reader = null;
+  
+  console.log("%c🔌 micro:bit desconectada correctamente.", "color: #868e96; font-weight: bold;");
+  disconnectBtn.style.display = "none";
+  connectBtn.style.display = "block";
+};
+```
+
 
 ## Recepción en [[Strudel\|Strudel]]

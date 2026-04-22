@@ -7,3 +7,6 @@ Se trata de ir desarrollando un proyecto que combina, la Robótica, la programac
 
 ### Fases
 1.  Comunicar los sensores de microbit , mandando mensajes por el puerto serie [[MBMusical/Serial\|Serial]]
+
+
+### [[MBMusical/Retos\|Retos]]
