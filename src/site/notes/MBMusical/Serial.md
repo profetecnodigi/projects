@@ -2,7 +2,7 @@
 {"dg-publish":true,"permalink":"/mb-musical/serial/","dg-note-properties":{}}
 ---
 
-## Manejo del puerto serie a partir de microbit python:
+## Manejo del puerto serie a partir de microbit conectado al ordenador
 ```python
 from microbit import *
 accX=accelerometer.get_x()
@@ -72,3 +72,7 @@ while True:
     sleep(valorPausa) # la pausa se realiza aqui realmente
 
 ```
+
+## Recepción en el navegador Chrome de los mensajes
+
+## Recepción en [[Strudel\|Strudel]]
