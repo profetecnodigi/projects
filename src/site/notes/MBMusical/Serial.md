@@ -76,11 +76,12 @@ while True:
 ## Recepción en el navegador Chrome de los mensajes
 
 
-Este el el codigo que comprueba la llegada de los mensajes al navegador chraome o Chramium
+Este el el código que comprueba la llegada de los mensajes al navegador chrome o Chromium
 
-De momento probamos abriendo la consola del desarrollador con f12 y seleccionando la consola.
+De momento probamos abriendo la consola del desarrollador con **f12** y seleccionando la **consola**.
 
-Chrome , por seguridad, no deja pegar directamente en la consola, por lo que hay que escribir antes "allow pasting" y después ya podrémos pegar el codigo.
+> [!Important]
+> Chrome , por seguridad, no deja pegar directamente en la consola, por lo que hay que escribir antes "allow pasting" y después ya podrémos pegar el codigo.
 
 se verá algo así :
 ![](https://i.imgur.com/IzqYuj3.png)
