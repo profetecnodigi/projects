@@ -2,7 +2,7 @@
 {"dg-publish":true,"permalink":"/mb-musical/serial/","dg-note-properties":{}}
 ---
 
-Manejo del puerto serie a partir de microbit python:
+## Manejo del puerto serie a partir de microbit python:
 ```python
 from microbit import *
 accX=accelerometer.get_x()
