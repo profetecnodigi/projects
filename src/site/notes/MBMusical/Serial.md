@@ -52,7 +52,7 @@ while True:
         msg("tpin2",1)
         ajustaPausaMinima(pausaBoton)
 """    
-    # Acelerómetro
+    # Acelerómetro # de momento lo comentamos para iniciar fácil
     taccX=accelerometer.get_x()
     if (taccX!= accX):
         accX= taccX
