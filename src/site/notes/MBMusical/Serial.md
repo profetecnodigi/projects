@@ -86,7 +86,7 @@ De momento probamos abriendo la consola del desarrollador con **f12** y seleccio
 se verá algo así :
 ![](https://i.imgur.com/IzqYuj3.png)
 
-Este es el código a pegar
+Este es el código a pegar en la consola del desarrollador
 
 ```javascript
 // --- ESTADO GLOBAL ---
