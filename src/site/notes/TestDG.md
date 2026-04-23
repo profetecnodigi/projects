@@ -35,3 +35,7 @@ embabiendo el SVG:
 ![Mi Dibujo PNG](/img/user/Excalidraw/Test.excalidraw.png)
 
 [enlace al png](/Excalidraw/Test.excalidraw.svg)
+
+Otro enlace al png interno https://projects-bay-iota.vercel.app/img/user/Excalidraw/Test.excalidraw.png   
+[test](/img/user/Excalidraw/Test.excalidraw.png)
+![]([test](/img/user/Excalidraw/Test.excalidraw.png))
