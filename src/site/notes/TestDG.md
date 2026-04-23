@@ -38,4 +38,4 @@ embabiendo el SVG:
 
 Otro enlace al png interno https://projects-bay-iota.vercel.app/img/user/Excalidraw/Test.excalidraw.png   
 [test](/img/user/Excalidraw/Test.excalidraw.png)
-![]([test](/img/user/Excalidraw/Test.excalidraw.png)
+![test](/img/user/Excalidraw/Test.excalidraw.png)
