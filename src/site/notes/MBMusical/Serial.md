@@ -190,8 +190,13 @@ disconnectBtn.onclick = async () => {
 };
 ```
 Verás los mensajes al pulsar/tocar pulsadores y sensores. 
-> [!warning]
+> [!important]
 > Para que funcione al tocar los pines 0 , 1 y 2 es necesario tocar, con la otra mano el GND
+
+
+
+> [!warning]
+> En algunos versiones de chrome es necesario dar permisos para acceder al puerto escribiendo en la terminal `sudo chmod a+rw /dev/ttyA*`
 > 
 
 ## Recepción en [[Strudel\|Strudel]]
