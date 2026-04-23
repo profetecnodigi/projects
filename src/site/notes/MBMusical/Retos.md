@@ -2,6 +2,15 @@
 {"dg-publish":true,"permalink":"/mb-musical/retos/","dg-note-properties":{}}
 ---
 
-## Lanzar sonidos
-Se trata de lanzar sonidos  de diferentes muestras cuando se pulsan los botones  o se tocan los sensores
+
+| File                                                            | reto |
+| --------------------------------------------------------------- | ---- |
+| [[MBMusical/Reto 01 Serial\|Reto 01 Serial]]                 | true |
+| [[MBMusical/Reto 02 Lanzar sonidos\|Reto 02 Lanzar sonidos]] | true |
+
+{ .block-language-dataview}
+
+
+
+
 
