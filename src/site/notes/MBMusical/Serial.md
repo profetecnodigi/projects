@@ -190,7 +190,7 @@ disconnectBtn.onclick = async () => {
 };
 ```
 Verás los mensajes al pulsar/tocar pulsadores y sensores. 
-> [!Important]
+> [!warning]
 > Para que funcione al tocar los pines 0 , 1 y 2 es necesario tocar, con la otra mano el GND
 > 
 
