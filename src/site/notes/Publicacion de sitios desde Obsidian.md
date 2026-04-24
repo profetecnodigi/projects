@@ -3,7 +3,7 @@
 ---
 
 
-Esta pendiente de probar y  portar este sitio  a [Quartz](https://quartz.jzhao.xyz/) o quizas mediante scripts y templater.... pero de momento nos quedamos con Digital Garden
+Esta pendiente de probar y  portar este sitio  a [Quartz](https://quartz.jzhao.xyz/) o quizás mediante scripts y templater.... pero de momento nos quedamos con Digital Garden
 
 
 ### Alternativas
