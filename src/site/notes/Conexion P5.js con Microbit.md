@@ -2,7 +2,7 @@
 {"dg-publish":true,"permalink":"/conexion-p5-js-con-microbit/","dg-note-properties":{}}
 ---
 
-Primera conexion exitosa de microbit
+Primera conexion exitosa de microbit  https://editor.p5js.org/ (profetecno)
 
 La microbit tiene el codigo python de prueba que envia sensores botones y touch
 [[MBMusical/Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador\|Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador]]
@@ -144,3 +144,12 @@ function mousePressed() {
   }
 }
 ```
+Captura mostrando funcionamiento
+![](https://i.imgur.com/YZrudFz.png)
+
+### Lo  próximo
+
+1. Limitar envió de muchos valores a la frecuencia de refresco de la pantalla que será nuestro control rate Kr
+2. Minimizar envíos: solo los que hayan cambiado durante el Kr mandando el último valor
+3. Enviar estado de no pulsación (por tanto)
+4. Dibujar caja que pueda estar en una esquina mostrando el estado de los sensores
