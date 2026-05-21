@@ -9,21 +9,98 @@
 
 Este entorno de desarrollo permite a los alumnos crear instrumentos musicales electrónicos y proyectos de arte generativo visual. Utiliza los sensores de movimiento y tacto de la tarjeta **BBC micro:bit** para manipular síntesis de sonido en tiempo real dentro del navegador.
 
-## 1. Arquitectura de Archivos
+## 1. El Protocolo de Mensajes (Serial)
+
+Para que la librería entienda a la micro:bit, la tarjeta debe enviar por su puerto serie ráfagas de texto plano que terminen siempre con un salto de línea (`\n`).
+
+### Formato de Línea Múltiple:
+
+Plaintext
+
+```
+m1:ax:-120;m1:ay:450;m1:az:-900;m1:ba:0\n
+```
+
+- **Separador de datos:** El punto y coma (`;`) permite enviar varios sensores a la vez en un solo instante.
+    
+- **Estructura interna:** `tarjeta:sensor:valor` (ej. `m1:ax:500` significa: _Microbit 1, Acelerómetro X, valor 500_).
+    
+### Código Python para MicroBit
+```python
+
+from microbit import *
+import radio
+
+# Configuración radio
+radio.config(group=23, power=7) # Power 7 ayuda en clases grandes
+radio.on()
+
+DEVICE_ID = "m1" # Cada emisor cambia esto
+
+# Estructura simplificada para ahorrar memoria
+# sensor: [valor_anterior, diff_minimo]
+sensors = {
+    "ax": [0, 50],  # Acelerómetro X (subimos umbral a 50 para evitar ruido)
+    "ay": [0, 50],
+    "az": [0, 50],
+    "ba": [0, 0],   # Botón A
+    "bb": [0, 0],   # Botón B
+    "lg": [0, 0],   # Logo
+    "p0": [0, 0],   # Pin 0
+    "p1": [0, 0],   # Pin 1
+    "p2": [0, 0]    # Pin 2
+}
+
+def obtener_lectura(key):
+    if key == "ax": return accelerometer.get_x()
+    if key == "ay": return accelerometer.get_y()
+    if key == "az": return accelerometer.get_z()
+    if key == "ba": return 1 if button_a.is_pressed() else 0
+    if key == "bb": return 1 if button_b.is_pressed() else 0
+    if key == "lg": return 1 if pin_logo.is_touched() else 0
+    if key == "p0": return 1 if pin0.is_touched() else 0
+    if key == "p1": return 1 if pin1.is_touched() else 0
+    if key == "p2": return 1 if pin2.is_touched() else 0
+    return 0
+
+while True:
+    cambios = []
+    
+    for k in sensors:
+        actual = obtener_lectura(k)
+        anterior = sensors[k][0]
+        umbral = sensors[k][1]
+        
+        # Verificamos si hay cambio significativo
+        if abs(actual - anterior) > umbral:
+            sensors[k][0] = actual # Actualizamos estado
+            # Formato ultra-corto: id:sensor:valor
+            cambios.append("{}:{}:{}".format(DEVICE_ID, k, actual))
+    
+    # Enviamos todos los cambios en un solo mensaje separados por ';'
+    if cambios:
+        msg = ";".join(cambios)
+        radio.send(msg)
+        print(msg) # Para depurar por USB
+        
+    sleep(80) # Equilibrio entre latencia y saturación de radio
+```
+
+## 2. Arquitectura de Archivos P5js
 
 El proyecto se divide estrictamente en dos capas para separar la infraestructura técnica de la experiencia creativa:
 
 ```
  ┌──────────────────────────────────────┐
- │           funciones.js               │ ──> Controla el Puerto Serie (Web Serial)
- │   (Librería Base - NO SE MODIFICA)   │     Limpia y organiza los datos en "sensors"
+ │           funciones.js               │ ──> Controla el Puerto (Web erial)
+ │   (Librería Base - NO SE MODIFICA)   │     Organiza los datos en "sensors"
  └──────────────────────────────────────┘
                     │  (Actualiza datos constantemente)
                     ▼
  ┌──────────────────────────────────────┐
- │             sketch.js                │ ──> Espacio de experimentación del alumno
- │    (Lienzo Creativo - EXPERIMENTAL)  │     Crea el sonido, gráficos y asigna sensores
- └──────────────────────────────────────┘
+ │             sketch.js                │ ──> Experimentación del alumno
+ │    (Lienzo Creativo - EXPERIMENTAL)  │     Crea el sonido, gráficos y asigna 
+ └──────────────────────────────────────┘     sensores 
 ```
 
 ### El motor de comunicación (`funciones.js`)
@@ -41,24 +118,110 @@ line.split(";").forEach(function(mesajeDeCambio){
 
 > **Ventaja Pedagógica:** Al delegar esta lógica a `funciones.js`, los alumnos no necesitan entender la complejidad de los flujos asíncronos (`async/await`) ni la decodificación de streams de texto para poder usar la micro:bit.
 
-## 2. El Protocolo de Mensajes (Serial)
 
-Para que la librería entienda a la micro:bit, la tarjeta debe enviar por su puerto serie ráfagas de texto plano que terminen siempre con un salto de línea (`\n`).
 
-### Formato de Línea Múltiple:
+## 3. Ejemplo base  "Acid Techno" (`sketch.js`)
 
-Plaintext
+Veamos este ejemplo de sketch.js
+```javascript
 
-```
-m1:ax:-120;m1:ay:450;m1:az:-900;m1:ba:0\n
-```
 
-- **Separador de datos:** El punto y coma (`;`) permite enviar varios sensores a la vez en un solo instante.
+// Variables globales
+let synth, filter, loop;
+
+// valores de los controles para mapear
+control = { vol: 0.5 , cut: 100, tempo: 100};
+
+
+function setup() {
+  setupControl();
+  createCanvas(400, 400);
+  
+  // 1. Configuración de sonido Acid Techno
+  filter = new Tone.Filter(200, "lowpass").connect(SALIDA);
+  synth = new Tone.MonoSynth({
+    oscillator: { type: "sawtooth" },
+    envelope: { attack: 0.1, release: 0.4, sustain: 0.1, decay: 0.2 }
+  }).connect(filter);
+
+  // 2. Un patrón de notas (Bassline)
+  const pattern = ["C2", "C2", "C3", "Eb2", "G2", "F2"];
+  let i = 0;
+
+  Tone.Transport.scheduleRepeat((time) => {
+    let note = pattern[i % pattern.length];
+    synth.triggerAttackRelease(note, "16n", time);
+    i++;
+  }, "16n");
+
+  Tone.Transport.bpm.value = 125; // Tempo Techno
+}
+
+function draw() {
+  background(0);
+  if (Tone.Transport.state === "started") {
+    // Simulamos control: para probar inicialmente usamos ratón
     
-- **Estructura interna:** `tarjeta:sensor:valor` (ej. `m1:ax:500` significa: _Microbit 1, Acelerómetro X, valor 500_).
+    // loop Draw (animación) de SONIDO: Control del sonido en tiempo real
     
+    // frecuencia de corte del filtro cut
+    // control.cut = mapLog(mouseX, 0, width, 200, 3000); // Ejemplo con ratón
+    control.cut = mapLog(sensors.m1.ay, -1000, 1000, 200, 3000);
+    filter.frequency.rampTo(control.cut, 0.05);    
+    
+    
+    // Tempo
+    control.tempo = map(sensors.m1.ax,-1000, 1000, 80, 200)    
+    Tone.Transport.bpm.value = control.tempo; // Tempo    
+    //Tone.Transport.bpm.value = map(mouseY,0, height, 80, 200); // Ejemplo con ratón
+    
+    
+    // Recuerda que el volumen ya se controla en processLine
+    
+    // loop Draw (animación) VISUAL
+    // en este caso algo muy muy sencillo
+    
+    stroke(0, 255, 0);
+    noFill();
+    ellipse(width/2, height/2, control.cut/10);
+    
+    
+    //visualizando acelerómetro
+    cx=map(sensors.m1.ax,-1000, 1000, 0, 400)
+    ellipse(cx,300,10,10)
+    cy=map(sensors.m1.ay,-1000, 1000, 0, 400)
+    ellipse(cy,330,10,10)
+    cz=map(sensors.m1.az,-1000, 1000, 0, 400)
+    ellipse(cz,360,10,10)
+    
+    // visualizando volumen
+    ellipse(380,map(control.vol,0,1,400,0),8,8)
+    //ellipse(380,map(control.vol,0,1,400,0),8,8)
+    
+    
+    
+  } else // si el sonido no está activo
+  
+  {
+    fill(255);
+    textAlign(CENTER);
+    text("Haz CLIC para activar el SONIDO", width/2, height/2);
+  }
+}
 
-## 3. Explicación del Ejemplo Base: "Acid Techno" (`sketch.js`)
+// ACTIVA SONIDO CON RATON
+function mousePressed() {
+  // Iniciar audio y el reloj de transporte
+  Tone.start();
+  if (Tone.Transport.state === "started") {
+    Tone.Transport.stop();
+  } else {
+    Tone.Transport.start();
+  }
+}
+```
+
+### Explicación del Ejemplo Base:
 
 El código de ejemplo proporcionado genera una estética **Acid Techno**, un género de música electrónica caracterizado por una línea de bajo repetitiva y un filtro que se abre y se cierra de forma agresiva e hipnótica.
 
@@ -104,6 +267,7 @@ La pantalla de p5.js no está estática; funciona como un osciloscopio o panel d
 *   **El círculo central:** Dibuja una elipse cuyo tamaño está ligado a `control.cut / 10`. Visualmente, el círculo "se expande" al mismo tiempo que el sonido se vuelve más brillante, creando una sinestesia perfecta.
 *   **Monitor de sensores:** En la parte inferior, tres pequeños círculos se mueven horizontalmente mostrando de forma gráfica la inclinación exacta de los ejes X, Y y Z de la tarjeta.
 *   **Monitor de volumen:** Una pequeña esfera en el borde derecho sube y baja mostrando el volumen actual (`control.vol`).
+
 
 ### D. Interacción Humana y Seguridad del Navegador
 *   **`setupControl()`**: Crea automáticamente el botón físico en la pantalla para iniciar la conexión con la micro:bit.
