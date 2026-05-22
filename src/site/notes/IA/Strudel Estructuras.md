@@ -2,7 +2,7 @@
 {"dg-publish":true,"permalink":"/ia/strudel-estructuras/","dg-note-properties":{}}
 ---
 
-Es correcto. **[[Strudel\|Strudel]]** es el motor de **TidalCycles** portado a JavaScript; hereda casi toda su lógica de patrones, pero añade la flexibilidad de la web (como la integración directa de sintetizadores y el uso de archivos locales).
+Es correcto. **[[Investigacion y Pruebas/Strudel\|Strudel]]** es el motor de **TidalCycles** portado a JavaScript; hereda casi toda su lógica de patrones, pero añade la flexibilidad de la web (como la integración directa de sintetizadores y el uso de archivos locales).
 
 Y no, **no solo sirve para música basada en loops**. Aunque el paradigma de Tidal es cíclico por naturaleza, Strudel permite romper esa "jaula" de muchas formas.
 

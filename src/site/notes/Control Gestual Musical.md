@@ -105,16 +105,173 @@ El proyecto se divide estrictamente en dos capas para separar la infraestructura
 
 ### El motor de comunicación (`funciones.js`)
 
-Este archivo actúa como una librería cerrada. Su función principal es escuchar el puerto serie a una velocidad de **115200 baudios**, acumular los fragmentos de texto en un buffer para evitar datos cortados y procesar las lecturas mediante la función corregida:
+Este archivo actúa como una librería cerrada. Su función principal es escuchar el puerto serie a una velocidad de **115200 baudios**, acumular los fragmentos de texto en un buffer para evitar datos cortados y procesar las lecturas. Ver los comentarios para mas detalles :
 
-JavaScript
+```javascript
+// Algunas funciones reutilizables, y quizás algun setup de microbit
+// https://projects-bay-iota.vercel.app/
+
+
+
+// en general la función map "mapea" linealmente un valor dentro de un rango
+// a otro rango.
+// En música necesitamos muchas veces convertir en una escala logarítmica
+// para manejar parámetros como la intensidad del sonido o la afinación
+function mapLog(vin, minIn, maxIn, minOut, maxOut) {
+  // normaliza vin a [0,1]
+  let t = (vin - minIn) / (maxIn - minIn);
+  t = Math.max(0, Math.min(1, t));
+  // evita log(0)
+  const eps = 1e-12;
+  // interpola en espacio logarítmico
+  let logMin = Math.log(minOut + eps);
+  let logMax = Math.log(maxOut + eps);
+  return Math.exp(logMin + (logMax - logMin) * t);
+}
+
+
+// estructura de datos para valores de los sensores
+// aloja hasta dos tarjetas microbit m1 y m2
+let sensors = { m1: // microbit 1
+               {ba:0,bb:0,  // botones 
+                lg:0,p0:0,p1:0,p2:0, // touch
+                ax:0,ay:0,az:0},  //acelerometro
+
+                m2: // microbit 2
+               {ba:0,bb:0,  // botones 
+                lg:0,p0:0,p1:0,p2:0, // touch
+                ax:0,ay:0,az:0},  //acelerometro
+              }
+// estructura de datos para valores de control
+// los valores de los sensores se taducirán a valores de control              
+let control = { vol: 0.5 };
+
+
+
+
+/////////////////////////////////////////////////
+// Interfaz Microbit: un botón que conecta con la microbit
+//////////////////////////////////////////////
+
+let btn = 0;
+function setupControl(){
+  btn = createButton('🔌 CONECTAR MICROBIT');
+  btn.position(20, 20);
+  btn.mousePressed(initSerial);
+}
+
+async function initSerial() {
+  try {
+    // 1. Obtenemos los puertos que ya tienen permiso concedido
+    const ports = await navigator.serial.getPorts();
+    
+    if (ports.length > 0) {
+      // Si hay puertos disponibles, tomamos el primero
+      port = ports[0];
+      console.log("Reconectado automáticamente al puerto existente.");
+    } else {
+      // 2. Si no hay puertos previos, lanzamos el selector manual
+      console.log("No hay puertos previos. Requiriendo selección del usuario...");
+      port = await navigator.serial.requestPort();
+    }
+
+    // 3. Abrimos el puerto (independientemente de cómo lo hayamos obtenido)
+    await port.open({ baudRate: 115200 });
+    btn.hide()
+    // https://gemini.google.com/share/4163b3840ed4
+    // quizas ocultar boton si ya tiene puerto abierto
+    
+    const decoder = new TextDecoderStream();
+    port.readable.pipeTo(decoder.writable);
+    reader = decoder.readable.getReader();
+    
+    leerDato(); 
+  } catch (err) {
+    console.error("Error Serial:", err);
+  }
+}
+
+/////////////////
+// Lectura de datos
+// El protocolo de datos que hemos definido manda lineas de la forma
+// m1:ax:-112;m1:ay:1012;m1:az:-344;m1:ba:1 
+// donde m1 se refiere a la microbit 1, ax,ay,az son los indicadores de acelerómetro
+// ba,b1 son las etiquetas de los botones a y b. Finalmente se manda el valor
+//////////////
+
+// VARIABLE acumulador de texto para poder dividir bien las líneas
+let recibidoBuffer = "";
+
+async function leerDato() {
+  try {
+    const { value, done } = await reader.read();
+    if (done) return; 
+
+    if (value) {
+      // 1. Añadimos lo nuevo al buffer acumulado
+      recibidoBuffer += value;
+
+      // 2. Buscamos si hay saltos de línea en el buffer
+      let lineas = recibidoBuffer.split("\n");
+
+      // 3. El último elemento de 'lineas' podría estar incompleto.
+      // Lo sacamos del array y lo volvemos a poner en el buffer para la próxima vez.
+      recibidoBuffer = lineas.pop();
+
+      // 4. Procesamos solo las líneas que sí estaban completas
+      for (let l of lineas) {
+        let limpia = l.trim();
+        if (limpia !== "") {
+          processLine(limpia);
+        }
+      }
+    }
+    setTimeout(leerDato, 1); 
+  } catch (err) {
+    console.error("Error leyendo:", err);
+  }
+}
+
+// Módulo Tone de salida para control de volumen
+// al modulo SALIDA conectaremos los elementos que queramos que suenen
+const SALIDA = new Tone.Gain(0.8).toDestination();
+
+
+function processLine(line) {
+  // descomentar esta linea para ver los mensajes en la consola  
+  console.log("linea:", line); 
+
+  if (!line.includes(':')) return;
+  
+  line.split(";").forEach(function(mesajeDeCambio){
+    //console.log(s)
+     const [microbit,key, valStr] = mesajeDeCambio.split(':');
+    // actualiza valor leido de los sensores
+      sensors[microbit][key] = parseInt(valStr);
+  })
+      
+  
+  // Conversión de Sensores a Controles
+  // Hay dos buenos sitios para convertir valores de sensores a controles
+  // Aquí es buen sitio y también el loop del programa en la función draw
+
+  // Control de Volumen con Pines Touch
+  // en este ejemplo usamos los sensores de tacto p0 y p1 para subir y bajar el volumen
+  // y lo situamos aquí ya que será siempre necesario
+  if (sensors.m1.p0 === 1) {
+    control.vol = min(control.vol + 0.05, 1);
+    SALIDA.gain.rampTo(control.vol, 0.05); // Microbit-> Volumen Cambio Suave
+  }
+  if (sensors.m1.p1 === 1) {
+    control.vol = max(control.vol - 0.05, 0);
+    SALIDA.gain.rampTo(control.vol, 0.05); // Microbit-> Volumen Cambio Suave
+  }
+
+}
 
 ```
-line.split(";").forEach(function(mesajeDeCambio){
-    const [microbit, key, valStr] = mesajeDeCambio.split(':');
-    sensors[microbit][key] = parseInt(valStr);
-});
-```
+
+
 
 > **Ventaja Pedagógica:** Al delegar esta lógica a `funciones.js`, los alumnos no necesitan entender la complejidad de los flujos asíncronos (`async/await`) ni la decodificación de streams de texto para poder usar la micro:bit.
 

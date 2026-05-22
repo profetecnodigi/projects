@@ -4,8 +4,10 @@
 
 Primera conexion exitosa de microbit  https://editor.p5js.org/ (profetecno)
 
+AHora tenemos una versión mas actualizada [[Nueva version 20 Mayo\|Nueva version 20 Mayo]]
+
 La microbit tiene el codigo python de prueba que envia sensores botones y touch
-[[MBMusical/Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador\|Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador]]
+[[Investigacion y Pruebas/Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador\|Reto 01 Serial#Manejo del puerto serie a partir de microbit conectado al ordenador]]
 
 ```javascript
 let synth, filter, loop;

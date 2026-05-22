@@ -7,4 +7,4 @@ accesible en https://projects-bay-iota.vercel.app/
 
 Esta pendiente de portar a [Quartz](https://quartz.jzhao.xyz/) o quizas mediante scripts y templater....
 
-+ [[Publicacion de sitios desde Obsidian\|Publicacion de sitios desde Obsidian]] Alternativas
++ [[pruebas Exportacion/Publicacion de sitios desde Obsidian\|Publicacion de sitios desde Obsidian]] Alternativas
