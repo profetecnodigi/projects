@@ -9,7 +9,7 @@ El proyecto p5js base puede encontrarse aquí: https://editor.p5js.org/profetecn
 Puedes crear una nueva versión a partir de esta base , para que crees tu propia animación y música controlada por la tarjeta microbit
 
 Puedes ver la explicación  en [[Control Gestual Musical\|Control Gestual Musical]]
-También puedes usar esa misma documentación [[Control Gestual Musical\|Control Gestual Musical]] para poner al día a una IA como gemini que te ayude con la experimentación (copia y pega contenido de la página, o bien usa este pdf aunque puede estar obsoleto)
+También puedes usar esa misma documentación [[Control Gestual Musical\|Control Gestual Musical]] para poner al día a una IA como gemini que te ayude con la experimentación (copia y pega contenido de la página, o bien usa este pdf aunque puede estar obsoleto)  [enlace](https://projects-bay-iota.vercel.app/img/user/MBMusical/Control%20Gestual%20Musical.pdf)
 
 
 <iframe src="/img/user/MBMusical/Control%20Gestual%20Musical.pdf" width="100%" height="900px" title="Control Gestual Musical.pdf" style="border:1px solid #ccc;"></iframe>
