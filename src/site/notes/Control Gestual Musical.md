@@ -15,8 +15,6 @@ Para que la librería entienda a la micro:bit, la tarjeta debe enviar por su pue
 
 ### Formato de Línea Múltiple:
 
-Plaintext
-
 ```
 m1:ax:-120;m1:ay:450;m1:az:-900;m1:ba:0\n
 ```
@@ -270,7 +268,6 @@ function processLine(line) {
 }
 
 ```
-
 
 
 > **Ventaja Pedagógica:** Al delegar esta lógica a `funciones.js`, los alumnos no necesitan entender la complejidad de los flujos asíncronos (`async/await`) ni la decodificación de streams de texto para poder usar la micro:bit.
