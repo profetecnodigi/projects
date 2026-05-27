@@ -272,9 +272,12 @@ function processLine(line) {
 
 > **Ventaja Pedagógica:** Al delegar esta lógica a `funciones.js`, los alumnos no necesitan entender la complejidad de los flujos asíncronos (`async/await`) ni la decodificación de streams de texto para poder usar la micro:bit.
 
+## 3. El motor de sonido: Tone.js
 
+Para una mayor versatilidad y capacidad creativa musical, empleamos la librería Tone.js  (https://tonejs.github.io/). Para conocer sus posibilidades consultar su documentación en
+https://tonejs.github.io/docs/
 
-## 3. Ejemplo base  "Acid Techno" (`sketch.js`)
+### 4. Ejemplo base  "Acid Techno" (`sketch.js`)
 
 Veamos este ejemplo de sketch.js
 ```javascript
@@ -429,26 +432,26 @@ La pantalla de p5.js no está estática; funciona como un osciloscopio o panel d
 
 ---
 
-## 4. Diccionario de Datos para el Alumno
+## 5. Diccionario de Datos para el Alumno
 
 Los alumnos tienen acceso total a estas dos estructuras de datos globales para diseñar sus proyectos en `sketch.js`:
 
 ### Variables de Entrada (`sensors.m1`)
-| Sensor | Variable en código | Rango Común | Aplicación Sugerida |
+| Sensor | Variable en código | Rango Común | Ejemplo de Aplicación  |
 | :--- | :--- | :--- | :--- |
 | **Acelerómetro X** | `sensors.m1.ax` | -1024 a 1024 | Cambiar velocidad, balance estéreo (Pan), notas. |
 | **Acelerómetro Y** | `sensors.m1.ay` | -1024 a 1024 | Modificar filtros, distorsión, efectos. |
 | **Acelerómetro Z** | `sensors.m1.az` | -1024 a 1024 | Intensidad, efectos de vibrato. |
-| **Botón A** | `sensors.m1.ba` | 0 (suelto) o 1 (pulsado) | Disparar un sonido (platillo, bombo), cambiar de escala. |
-| **Botón B** | `sensors.m1.bb` | 0 (suelto) o 1 (pulsado) | Cambiar el tipo de onda, encender/apagar efectos. |
-| **Sensor de Luz** | `sensors.m1.lg` | 0 a 255 | Modificar el volumen según la luz ambiental. |
-| **Pin Táctil 2** | `sensors.m1.p2` | 0 (suelto) o 1 (pulsado) | Activador de efectos alternativos. |
+| **Botón A** | `sensors.m1.ba` | 0 (suelto) o 1 (pulsado) | Disparar un sonido, cambiar de escala. |
+| **Botón B** | `sensors.m1.bb` | 0 (suelto) o 1 (pulsado) | Cambiar el tipo de onda, encender/apagar efectos. saltar al siguiente patrón de secuencia |
+| **Logo táctil** | `sensors.m1.lg` | 0  | Boton adicional, por wjwmplo disparar sonidos. |
+| **Pines táctiles 0, 1 y 2** | `sensors.m1.p0`, `sensors.m1.p1`, `sensors.m1.p2` | 0 (suelto) o 1 (pulsado) | Activador de efectos alternativos. |
 
 > ℹ️ *Nota:* Los pines `p0` y `p1` están reservados de forma interna en `funciones.js` para subir y bajar el volumen maestro del sistema a través de la variable `control.vol`.
 
 ---
 
-## 5. Manual de Laboratorio: ¿Cómo empezar a experimentar?
+## 6. Manual de Laboratorio: ¿Cómo empezar a experimentar?
 
 Para que un alumno cree su propia propuesta musical y artística, debe seguir esta plantilla base en su `sketch.js`:
 
@@ -457,6 +460,48 @@ Para que un alumno cree su propia propuesta musical y artística, debe seguir es
     *   Si quiere controlar algo visual o de velocidad: usar `map()`.
     *   Si quiere controlar frecuencias de notas o filtros de audio: usar `mapLog()`.
 3.  **Aplicar los cambios con suavidad**: En audio digital, cambiar un parámetro de golpe causa un "click" o chasquido molesto. Se debe usar siempre el método `.rampTo(nuevoValor, tiempoDeTransicion)` de Tone.js para que el cambio de sonido sea fluido.
+
+
+## 7. 🛠️ Asistencia con Inteligencia Artificial 
+
+Este proyecto es una excelente oportunidad para trabajar junto a una IA (como Gemini, Kimi o DeepSeek). La IA no debe escribir el código por ti, sino actuar como un **asistente de programación** que te ayuda a resolver dudas, optimizar funciones o sugerir nuevas ideas musicales.
+
+### Estrategias para obtener mejores resultados:
+
+1. **Contexto primero:** Cuando pidas ayuda, facilita siempre el contexto técnico.
+   > *Ejemplo de prompt:* "Estoy usando Tone.js con un sistema de control gestual basado en micro:bit. Mi `sketch.js` tiene un `Tone.Synth` y quiero mapear el sensor de aceleración X al parámetro `cutoff` de un filtro `Tone.Filter`. ¿Cómo implemento esto usando `rampTo` para que sea suave?"
+
+2. **Debugging asistido:** Si algo no suena o ves errores en la consola (F12 > Console), no pidas "que lo arregle". Pide que te explique el error.
+   > *Ejemplo de prompt:* "Me aparece este error en la consola: [PEGAR ERROR]. ¿Qué significa y qué parte de mi código podría estar causando el conflicto?"
+
+3. **Exploración creativa:** Si quieres innovar, usa la IA para idear variantes del instrumento.
+   > *Ejemplo de prompt:* "Tengo este código básico de sintetizador. Propón 3 configuraciones de efectos diferentes (reverb, delay, distortion) que podrían sonar bien si asigno los sensores de inclinación de la micro:bit a sus parámetros."
+
+### Ética y Aprendizaje
+* **Entiende lo que pegas:** Si la IA te proporciona un bloque de código, asegúrate de leerlo y entender qué hace cada línea. Si no lo entiendes, pregúntale: "¿Puedes explicarme esta parte del código paso a paso?".
+* **Documenta tus cambios:** Cada vez que la IA te ayude a implementar una funcionalidad nueva, añade un comentario en tu `sketch.js` explicando qué hace y por qué decidiste usar esa aproximación.
+
+## 8. Prueba la IA para generar sketch.js
+
+
+### Prompt de ejemplo:
+Para iniciar la conversación con la IA, puedes usar este prompt para darla el contexto:
+
+```
+A continuación vamos a trabajar en el proyecto cuyos detalles están en:
+https://github.com/profetecnodigi/projects/blob/main/src/site/notes/Control%20Gestual%20Musical.md
+
+Lee el documento del enlace y confirma que tienes todo el contexto para generar nuevos sketch.js creativos controlados por microbit. Las propuestas deben ser muy interactivas y hacer uso de los sensores descritos, teniendo en cuenta que el acelerómetro y los botones son los más accesibles Algunos sketchs pueden enfocarse en composiciones musicales interactivas con animaciones visuales. Otros sketchs pueden ser juegos, pero sin olvidar las capacidaddes de sonido de Tone.js y la completa interacción con el sonido
+
+Completa tu contexto leyendo la documentación de Tone.js en https://tonejs.github.io/docs/
+
+Una vez que me confirmes que tienes todo el contexto te describiré con detalle como quiero que sea la musica y animación o videojuego. No olvides ayudarme a que sea yo quien decida
+
 ```
 
-https://gemini.google.com/app/8a77d2d008b73640
+## 9. Referencias
+
+1. Este documento está accesible en la URL: https://github.com/profetecnodigi/projects/blob/main/src/site/notes/Control%20Gestual%20Musical.md . Puede usarse este enlace como contexto para trabajar con IA (ver prompt de inicio sugerido más arriba)
+2.  Documentación de Tone.js: https://tonejs.github.io/docs/
+3. Proyecto base P5js con la librería completa, para usar como punto de partida: https://editor.p5js.org/profetecno.jesus/sketches/bu1PeiO0A. Aquí encontrarás la versión más actualizada del código
+4. 
